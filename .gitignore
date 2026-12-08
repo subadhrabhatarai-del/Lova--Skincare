@@ -1,0 +1,6 @@
+.vs/
+bin/
+obj/
+packages/
+*.user
+App_Data/

@@ -1,0 +1,156 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.master.cs" Inherits="SiteMaster" %>
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LOVA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="~/Content/Site.css" rel="stylesheet" runat="server" />
+  <asp:ContentPlaceHolder ID="HeadContent" runat="server"></asp:ContentPlaceHolder>
+</head>
+<body>
+<form id="form1" runat="server">
+  <div id="splash" aria-hidden="true">
+      <div class="sp-inner">
+        <svg class="sp-leaf" viewBox="0 0 64 64" width="74" height="74" fill="none" stroke="#eaf3dc" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M32 58C12 46 8 24 24 8c4 14 22 14 32 12-2 22-10 34-24 38z"/><path d="M30 54C32 38 40 26 50 20"/></svg>
+        <div class="sp-word"><span>L</span><span>O</span><span>V</span><span>A</span></div>
+        <div class="sp-tag">Botanical skincare</div>
+        <div class="sp-bar"><i></i></div>
+      </div>
+    </div>
+    <div id="gate" hidden>
+      <div class="gt-card" role="dialog" aria-modal="true" aria-labelledby="gtTitle">
+        <div class="gt-logo">LOVA</div>
+        <h2 id="gtTitle">Welcome back</h2>
+        <p class="gt-sub" id="gtSub">Log in to continue</p>
+        <div class="gt-tabs" role="tablist"><button type="button" class="on" data-tab="login">Log in</button><button type="button" data-tab="signup">Sign up</button></div>
+        <button type="button" id="gGoogle" class="gt-google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
+        <div class="gt-or"><span>or use email</span></div>
+        <input id="gName" type="text" autocomplete="name" placeholder="Full name" hidden/>
+        <input id="gEmail" type="email" autocomplete="email" placeholder="Email address (Gmail or any)"/>
+        <div class="gt-pw"><input id="gPass" type="password" autocomplete="current-password" placeholder="Password"/><button type="button" id="gEye" aria-label="Show password">Show</button></div>
+        <p class="gt-hint" id="gHint" hidden>Use a password between 12 and 128 characters.</p>
+        <div class="gt-row"><label class="gt-rem"><input type="checkbox" id="gRem" checked/> Remember me</label><a href="Contact.aspx" id="gForgot">Forgot password?</a></div>
+        <button type="button" id="gGo" class="btn">Log in</button>
+        <div id="gErr" class="gt-err" role="alert"></div>
+        <a href="#" id="gSkip" class="gt-skip">Continue as guest</a>
+      </div>
+    </div>
+    <script>window.LOVA_AUTH=<%= Request.IsAuthenticated ? "true" : "false" %>;window.LOVA_GOOGLE_CLIENT_ID="<%= System.Web.HttpUtility.JavaScriptStringEncode(System.Configuration.ConfigurationManager.AppSettings["GoogleClientId"] ?? "") %>";window.LOVA_AI_ENDPOINT="Chat.ashx";window.LOVA_AUTH_ENDPOINT="Auth.ashx";</script>
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="shell">
+    <header class="nav2" id="top">
+      <a class="brand" href="Default.aspx"><span class="leaf"></span>LOVA</a>
+      <nav class="menu2" id="menu">
+        <a href="Default.aspx">Home</a>
+        <a href="About.aspx">About</a>
+        <a href="Products.aspx">Products <small>&#9662;</small></a>
+        <a href="Gallery.aspx">Gallery</a>
+        <a href="Contact.aspx">Contact</a>
+        <a class="m-auth" href="Cart.aspx">Your cart <asp:Label ID="lblCartCountM" runat="server" CssClass="cart-count" Visible="false" /></a>
+        <asp:PlaceHolder ID="phAnonM" runat="server">
+          <a class="m-auth" href="Login.aspx">Login</a>
+          <a class="m-auth" href="Register.aspx">Register</a>
+        </asp:PlaceHolder>
+        <asp:PlaceHolder ID="phUserM" runat="server">
+          <a class="m-auth" href="Profile.aspx">My LOVA account <small class="m-em"><asp:Label ID="lblEmailM" runat="server" /></small></a>
+          <a id="lnkAdminM" runat="server" class="m-auth" href="Admin.aspx" visible="false">Admin dashboard</a>
+          <asp:LinkButton ID="lnkLogoutM" runat="server" CssClass="m-auth" CausesValidation="false" OnClick="lnkLogout_Click">Logout</asp:LinkButton>
+        </asp:PlaceHolder>
+      </nav>
+      <div class="acct">
+        <a class="cart-nav" href="Cart.aspx" aria-label="Your shopping cart">Cart <asp:Label ID="lblCartCount" runat="server" CssClass="cart-count" Visible="false" /></a>
+        <asp:PlaceHolder ID="phAnon" runat="server">
+          <a class="lg" href="Login.aspx">Login</a>
+          <a class="btn small reg" href="Register.aspx">Register</a>
+          <a class="user" href="Login.aspx" aria-label="Login"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></a>
+        </asp:PlaceHolder>
+        <asp:PlaceHolder ID="phUser" runat="server">
+          <a class="uchip" href="Profile.aspx" title="My LOVA account"><span class="uav"><asp:Label ID="lblAv" runat="server" /></span><span class="uem"><asp:Label ID="lblEmail" runat="server" /></span></a>
+          <a id="lnkAdmin" runat="server" class="lg" href="Admin.aspx" visible="false">Dashboard</a>
+          <asp:LinkButton ID="lnkLogout" runat="server" CssClass="lg" CausesValidation="false" OnClick="lnkLogout_Click">Logout</asp:LinkButton>
+        </asp:PlaceHolder>
+      </div>
+      <button type="button" class="burger" id="burger" aria-label="Menu"><span></span><span></span></button>
+    </header>
+
+    <asp:ContentPlaceHolder ID="MainContent" runat="server"></asp:ContentPlaceHolder>
+
+    <footer class="foot">
+      <div class="foot-wave" aria-hidden="true">
+        <div class="wv wv2"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 50C180 90 540 10 720 50C900 90 1260 10 1440 50V80H0Z" fill="#7c9d5e" fill-opacity=".55"/></svg></div>
+        <div class="wv wv1"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 40C180 0 540 80 720 40C900 0 1260 80 1440 40V80H0Z" fill="#2f5d3a"/></svg></div>
+        <button type="button" class="to-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+      <div class="foot-panel">
+        <div class="foot-deco" aria-hidden="true">
+          <svg class="lf l1" viewBox="0 0 24 24"><path d="M12 22C5 18 3 10 8 3c1 6 6 6 12 5-1 8-4 12-8 14z" fill="currentColor"/></svg>
+          <svg class="lf l2" viewBox="0 0 24 24"><path d="M12 22C5 18 3 10 8 3c1 6 6 6 12 5-1 8-4 12-8 14z" fill="currentColor"/></svg>
+          <svg class="lf l3" viewBox="0 0 24 24"><path d="M12 22C5 18 3 10 8 3c1 6 6 6 12 5-1 8-4 12-8 14z" fill="currentColor"/></svg>
+          <svg class="lf l4" viewBox="0 0 24 24"><path d="M12 22C5 18 3 10 8 3c1 6 6 6 12 5-1 8-4 12-8 14z" fill="currentColor"/></svg>
+          <svg class="lf l5" viewBox="0 0 24 24"><path d="M12 22C5 18 3 10 8 3c1 6 6 6 12 5-1 8-4 12-8 14z" fill="currentColor"/></svg>
+          <i class="fsp" style="left:6%;top:18%;animation-delay:.2s"></i><i class="fsp" style="left:14%;top:62%;animation-delay:1.1s"></i>
+          <i class="fsp" style="left:23%;top:30%;animation-delay:2.1s"></i><i class="fsp" style="left:33%;top:78%;animation-delay:.7s"></i>
+          <i class="fsp" style="left:44%;top:14%;animation-delay:1.6s"></i><i class="fsp" style="left:52%;top:70%;animation-delay:2.6s"></i>
+          <i class="fsp" style="left:61%;top:24%;animation-delay:.4s"></i><i class="fsp" style="left:70%;top:58%;animation-delay:1.9s"></i>
+          <i class="fsp" style="left:79%;top:16%;animation-delay:1.3s"></i><i class="fsp" style="left:88%;top:44%;animation-delay:2.4s"></i>
+          <i class="fsp" style="left:94%;top:80%;animation-delay:.9s"></i><i class="fsp" style="left:38%;top:48%;animation-delay:3s"></i>
+        </div>
+
+        <div class="foot-ticker" aria-hidden="true">
+          <div class="tk-track">
+            <img src="Images/ticker/n30.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n18.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n19.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n23.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n15.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n12.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n20.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n13.png" alt=""/><b>&#10022;</b>
+            <img src="Images/ticker/n30.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n18.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n19.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n23.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n15.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n12.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n20.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n13.png" alt=""/><b>&#10022;</b>
+            <img src="Images/ticker/n30.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n18.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n19.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n23.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n15.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n12.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n20.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n13.png" alt=""/><b>&#10022;</b>
+            <img src="Images/ticker/n30.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n18.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n19.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n23.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n15.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n12.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n20.png" alt=""/><b>&#10022;</b><img src="Images/ticker/n13.png" alt=""/><b>&#10022;</b>
+
+          </div>
+        </div>
+
+        <div class="foot-grid">
+          <div class="fcol reveal">
+            <a class="fbrand" href="Default.aspx"><span class="leaf"></span>LOVA</a>
+            <p>Botanical, dermatologist-tested skincare for every skin type.</p>
+            <div class="fsoc">
+              <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+              <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.6c0-.4.2-.6.6-.6z"/></svg></a>
+              <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg></a>
+            </div>
+          </div>
+          <div class="fcol reveal">
+            <h4>Explore</h4>
+            <a class="fl" href="Products.aspx">Products</a><a class="fl" href="Gallery.aspx">Gallery</a><a class="fl" href="About.aspx">About</a><a class="fl" href="Contact.aspx">Contact</a><a class="fl" href="Login.aspx">Login</a><a class="fl" href="Register.aspx">Register</a>
+          </div>
+          <div class="fcol reveal">
+            <h4>Say hello</h4>
+            <a class="fl fi" href="mailto:hello@lova.com"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>hello@lova.com</a>
+            <a class="fl fi" href="Contact.aspx"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.3A8 8 0 1 1 21 12z"/></svg>Message our team</a>
+            <span class="fi fnote"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>We reply within two working days</span>
+          </div>
+          <div class="fcol fnews reveal">
+            <h4>Stay in the glow</h4>
+            <p>Skin tips and new launches, straight to your inbox.</p>
+            <div class="sub">
+              <asp:TextBox ID="txtSub" runat="server" placeholder="Your email" TextMode="Email" ValidationGroup="sub" />
+              <asp:Button ID="btnSub" runat="server" Text="Join" CssClass="btn small" ValidationGroup="sub" OnClick="btnSub_Click" />
+            </div>
+            <asp:RequiredFieldValidator runat="server" ControlToValidate="txtSub" ErrorMessage="Enter your email." CssClass="err" Display="Dynamic" ValidationGroup="sub" />
+            <asp:RegularExpressionValidator runat="server" ControlToValidate="txtSub" ErrorMessage="Enter a valid email." ValidationExpression="^[^@\s]+@[^@\s]+\.[^@\s]+$" CssClass="err" Display="Dynamic" ValidationGroup="sub" />
+            <asp:Label ID="lblSub" runat="server" CssClass="ok" />
+          </div>
+        </div>
+
+        <div class="foot-bottom">
+          <span>&copy; <%= DateTime.Now.Year %> LOVA. Patch test before first use.</span>
+          <span class="fmade">Made with <i class="heart" aria-hidden="true">&#10084;</i> and plants</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+</form>
+<script src="Scripts/site.js"></script>
+<script src="Scripts/lova-catalog.js"></script>
+<script src="Scripts/lova-guide.js"></script>
+</body>
+</html>
