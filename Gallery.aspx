@@ -13,7 +13,7 @@
     <asp:Repeater ID="rptGallery" runat="server">
       <ItemTemplate>
         <figure class="gitem reveal" data-cat="<%# Server.HtmlEncode(Convert.ToString(Eval("Category"))) %>" tabindex="0" role="button" aria-label="View <%# Server.HtmlEncode(Convert.ToString(Eval("Name"))) %>">
-          <img src="<%# Server.HtmlEncode(Convert.ToString(Eval("ImageUrl"))) %>" alt="<%# Server.HtmlEncode(Convert.ToString(Eval("Name"))) %>" loading="lazy" />
+          <img src="<%# ProductPresentation.ImageUrl(Eval("ImageUrl")) %>" alt="<%# System.Web.HttpUtility.HtmlAttributeEncode(Convert.ToString(Eval("Name"))) %>" loading="lazy" />
           <figcaption><b><%# Server.HtmlEncode(Convert.ToString(Eval("Name"))) %></b><small><%# Server.HtmlEncode(Convert.ToString(Eval("Category"))) %></small></figcaption>
         </figure>
       </ItemTemplate>

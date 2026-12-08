@@ -3,7 +3,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Web.UI.WebControls;
 
-public partial class ProductsPage : System.Web.UI.Page
+public partial class ProductsPage : SecurePage
 {
     protected void Page_Load(object sender, EventArgs e)
     {

@@ -6,23 +6,23 @@ REQUIREMENTS
 
 RUN
 1. Unzip LOVA.zip.
-2. Visual Studio > File > Open > Web Site... > choose the LOVA folder > Open.
-   (Choose "Web Site", not "Project/Solution".)
+2. Open Lova--SkinCare.slnx (or Lova--SkinCare.csproj) in Visual Studio.
 3. In Solution Explorer right-click Default.aspx > Set As Start Page.
 4. Press F5 (or Ctrl+F5).
-The database LovaDB, its tables and 40 LOVA products are created automatically on first run.
+In Debug, the database LovaDB, its tables and 40 sample products are initialized on first run. For Release,
+create the database and tables by running App_Data/Lova.sql in SQL Server Management Studio before deployment;
+Release disables automatic database initialization so app startup cannot change production data. Serve Release
+over HTTPS; its configuration marks authentication cookies secure.
 
 USING ANOTHER SQL SERVER
 Edit the LovaConn connection string in Web.config (alternatives are listed in the comment there).
 If you prefer to create the database yourself, run App_Data/Lova.sql in SQL Server Management Studio.
 
-ROLES: every account is a Customer or an Admin (Users.Role). A default admin is created on first run:
-  email: admin@lova.com   password: Admin@123   (change it after your first login)
-Login.aspx routes customers to their LOVA account and admins to the management dashboard. Registration always
-creates a Customer account; administrator access is assigned to an existing account from Admin.aspx and is
-never selected on the login form. Admin.aspx is restricted by Web.config and a code check. It shows totals,
-members (make admin / make customer / delete), the latest contact messages and newsletter subscribers.
-Admins cannot change their own account, and role changes take effect immediately.
+ROLES: registration creates Customer accounts only. The project no longer creates a predictable default
+administrator. Start the app once to initialize the local database, then run Setup-AdminAccount.ps1 in
+PowerShell to create or promote an admin using a locally entered password (16 to 128 characters). The script
+does not save the password in the project. Admin.aspx remains role-restricted and shows orders, members,
+messages and subscribers; it prevents deleting or demoting the last administrator.
 
 SHOPPING: product prices are shown in INR. Customers can add products to the session cart, update quantities,
 and place an order with Cash on Delivery. Checkout requires a signed-in customer account and a delivery name,
@@ -34,8 +34,8 @@ with the customer's name, order items, total, delivery address and checkout phon
 smtp.gmail.com:587. Enable 2-Step Verification and create a Gmail App Password, then run
 Setup-CustomerOrderEmail.ps1 in PowerShell. The script prompts for the Gmail sender and App Password, which
 are stored in your Windows user environment outside the project. Restart Visual Studio/IIS Express after setup.
-The Continue Shopping link uses the current site host; set OrderShopUrl in Web.config if production runs behind
-a proxy or at a different public address. Orders remain saved if email is unavailable; checkout reports status.
+The Continue Shopping button is hidden until an HTTPS Products.aspx URL is configured in Web.config's OrderShopUrl setting.
+Orders remain saved if email is unavailable; checkout reports status.
 
 LOVA GUIDE: an animated virtual presenter named Lova appears bottom-right on every page (Scripts/lova-guide.js,
 included once in Site.master). She waves, blinks and talks. Click her or "Talk to us" to chat, tap "Play brand
@@ -64,7 +64,9 @@ About.aspx         about page
 Products.aspx      40 products with category filter
 Contact.aspx       contact form with validation (saves to ContactMessages)
 Global.asax        creates the database on first start
-App_Code/PasswordHasher.cs  salted password hashing
+App_Code/PasswordHasher.cs  salted PBKDF2 password hashing
+App_Code/SecurePage.cs  session-bound view state and no-store responses
+App_Code/ProductPresentation.cs  safe product image paths
 App_Code/Db.cs     ADO.NET helper (parameterised queries)
 App_Code/DbSetup.cs  runs App_Data/Lova.sql
 App_Code/OrderNotifications.cs  sends customer order email confirmations
@@ -77,12 +79,12 @@ Works out of the box: it knows all products (Scripts/lova-catalog.js, generated 
 App_Data/Lova.sql), recommends by skin concern / category / budget, builds routines and
 answers brand questions. If you change products in the database, update lova-catalog.js too.
 
-Real AI answers (optional): put your Anthropic API key in Web.config -> AnthropicApiKey.
-Chat.ashx then answers open questions (also in Hindi/Hinglish) using your live product list.
-Without a key, or if the call fails, the built-in assistant answers instead.
-Keep the key only in Web.config, never in JavaScript.
+Real AI answers (optional): set LOVA_ANTHROPIC_API_KEY in the server environment. Chat.ashx then answers
+open questions (also in Hindi/Hinglish) using the live product list. Without a key, or if the call fails,
+the built-in assistant answers instead. Never put API secrets in Web.config or JavaScript.
 
-Google sign-in on the welcome screen: set window.LOVA_GOOGLE_CLIENT_ID in Site.master.
+Google sign-in on the welcome screen: set GoogleClientId in Web.config and add the site's HTTPS origin
+under "Authorized JavaScript origins" in Google Cloud Console. The client ID is public; never put a client secret here.
 
 ----------------------------------------------------------------------
 WELCOME / SIGN-IN SCREEN
@@ -93,4 +95,5 @@ Continue as guest. Handled by Auth.ashx using the same Users table and login coo
 Google: put your OAuth Client ID in Web.config -> GoogleClientId and add your site address under
 "Authorized JavaScript origins" in Google Cloud Console. Auth.ashx verifies the Google token on the
 server (audience, issuer, verified email) before signing the person in.
-Forgot password currently links to the Contact page (no email sending is set up).
+New passwords must be 12 to 128 characters. Existing passwords are upgraded to the current PBKDF2-SHA256
+work factor when the customer next signs in. Forgot password currently directs customers to Contact support.

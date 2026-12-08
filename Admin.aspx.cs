@@ -4,7 +4,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Web.UI.WebControls;
 
-public partial class AdminPage : System.Web.UI.Page
+public partial class AdminPage : SecurePage
 {
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -96,14 +96,24 @@ public partial class AdminPage : System.Web.UI.Page
             }
             if (e.CommandName == "toggle")
             {
+                if (role == "Admin" && AdminCount() <= 1)
+                {
+                    lblMsg.Text = "At least one administrator must remain active.";
+                    return;
+                }
                 string newRole = role == "Admin" ? "Customer" : "Admin";
                 Db.Run("UPDATE Users SET [Role] = @r WHERE UserId = @i", new SqlParameter("@r", newRole), new SqlParameter("@i", id));
-                lblMsg.Text = email + " is now " + newRole + ". Their access updates immediately.";
+                lblMsg.Text = Server.HtmlEncode(email) + " is now " + Server.HtmlEncode(newRole) + ". Their access updates immediately.";
             }
             else if (e.CommandName == "remove")
             {
+                if (role == "Admin" && AdminCount() <= 1)
+                {
+                    lblMsg.Text = "You cannot delete the last administrator.";
+                    return;
+                }
                 Db.Run("DELETE FROM Users WHERE UserId = @i", new SqlParameter("@i", id));
-                lblMsg.Text = email + " was deleted.";
+                lblMsg.Text = Server.HtmlEncode(email) + " was deleted.";
             }
         }
         catch (Exception)
@@ -111,5 +121,11 @@ public partial class AdminPage : System.Web.UI.Page
             lblMsg.Text = "That action could not be completed.";
         }
         BindAll();
+    }
+
+    static int AdminCount()
+    {
+        DataTable count = Db.Query("SELECT COUNT(*) FROM dbo.Users WHERE [Role]='Admin'");
+        return Convert.ToInt32(count.Rows[0][0]);
     }
 }

@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.Security;
 
-public partial class RegisterPage : System.Web.UI.Page
+public partial class RegisterPage : SecurePage
 {
     protected void Page_Load(object sender, EventArgs e)
     {

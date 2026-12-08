@@ -29,7 +29,7 @@
         <asp:Repeater ID="rptItems" runat="server" OnItemCommand="rptItems_ItemCommand">
           <ItemTemplate>
             <article class="cart-item">
-              <img src="<%# Server.HtmlEncode(Convert.ToString(Eval("ImageUrl"))) %>" alt="<%# Server.HtmlEncode(Convert.ToString(Eval("Name"))) %>" />
+              <img src="<%# ProductPresentation.ImageUrl(Eval("ImageUrl")) %>" alt="<%# System.Web.HttpUtility.HtmlAttributeEncode(Convert.ToString(Eval("Name"))) %>" />
               <div class="cart-item-info">
                 <h4><%# Server.HtmlEncode(Convert.ToString(Eval("Name"))) %></h4>
                 <span class="cart-unit">&#8377;<%# Eval("Price", "{0:#,##0}") %> each</span>

@@ -171,9 +171,12 @@ public static class OrderNotifications
             .Append(FormatRupees(order.Total)).Append("</strong> in cash to the delivery partner when your LOVA order arrives.</td></tr></table></td></tr>");
 
         string shopUrl = ResolveShopUrl();
-        body.Append("<tr><td align='center' style='padding:0 24px 19px;'><a href='")
-            .Append(HttpUtility.HtmlAttributeEncode(shopUrl))
-            .Append("' style='display:inline-block;padding:15px 34px;background-color:#4f7a3f;border-radius:28px;color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;'>Continue Shopping</a></td></tr>");
+        if (!string.IsNullOrWhiteSpace(shopUrl))
+        {
+            body.Append("<tr><td align='center' style='padding:0 24px 19px;'><a href='")
+                .Append(HttpUtility.HtmlAttributeEncode(shopUrl))
+                .Append("' style='display:inline-block;padding:15px 34px;background-color:#4f7a3f;border-radius:28px;color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;'>Continue Shopping</a></td></tr>");
+        }
         body.Append("<tr><td align='center' style='padding:0 20px 25px;font-size:12px;letter-spacing:.4px;color:#56664f;'>Botanical &middot; Hydrating &middot; Radiance</td></tr>");
         body.Append("</table></td></tr></table></body></html>");
         return body.ToString();
@@ -193,16 +196,13 @@ public static class OrderNotifications
     static string ResolveShopUrl()
     {
         string configured = ConfigurationManager.AppSettings["OrderShopUrl"];
-        if (!string.IsNullOrWhiteSpace(configured))
-        {
-            string url = configured.Trim().TrimEnd('/');
-            if (!url.EndsWith("Products.aspx", StringComparison.OrdinalIgnoreCase)) url += "/Products.aspx";
-            return url;
-        }
-
-        HttpContext context = HttpContext.Current;
-        if (context == null || context.Request == null || context.Request.Url == null) return "Products.aspx";
-        return context.Request.Url.GetLeftPart(UriPartial.Authority) + VirtualPathUtility.ToAbsolute("~/Products.aspx");
+        Uri shop;
+        if (string.IsNullOrWhiteSpace(configured) || !Uri.TryCreate(configured.Trim(), UriKind.Absolute, out shop) ||
+            shop.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(shop.UserInfo)) return null;
+        string path = shop.AbsolutePath.TrimEnd('/');
+        if (!path.EndsWith("Products.aspx", StringComparison.OrdinalIgnoreCase)) path += "/Products.aspx";
+        UriBuilder safe = new UriBuilder(shop) { Path = path, Query = "", Fragment = "" };
+        return safe.Uri.AbsoluteUri;
     }
 
     static string FormatRupees(decimal amount)

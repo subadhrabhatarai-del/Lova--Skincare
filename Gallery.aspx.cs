@@ -1,6 +1,6 @@
 using System;
 
-public partial class GalleryPage : System.Web.UI.Page
+public partial class GalleryPage : SecurePage
 {
     protected void Page_Load(object sender, EventArgs e)
     {

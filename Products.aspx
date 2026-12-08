@@ -9,9 +9,9 @@
   <div class="grid">
     <asp:Repeater ID="rptProducts" runat="server" OnItemCommand="rptProducts_ItemCommand">
       <ItemTemplate>
-        <article class="card reveal"><span class="tag"><%# Eval("Tag") %></span>
-          <div class="pimg"><img src="<%# Eval("ImageUrl") %>" alt="<%# Eval("Name") %>" loading="lazy" /></div>
-          <h3><%# Eval("Name") %></h3><p><%# Eval("Description") %></p>
+        <article class="card reveal"><span class="tag"><%# Server.HtmlEncode(Convert.ToString(Eval("Tag"))) %></span>
+          <div class="pimg"><img src="<%# ProductPresentation.ImageUrl(Eval("ImageUrl")) %>" alt="<%# System.Web.HttpUtility.HtmlAttributeEncode(Convert.ToString(Eval("Name"))) %>" loading="lazy" /></div>
+          <h3><%# Server.HtmlEncode(Convert.ToString(Eval("Name"))) %></h3><p><%# Server.HtmlEncode(Convert.ToString(Eval("Description"))) %></p>
           <div class="price"><b>&#8377;<%# Eval("Price","{0:#,##0}") %></b><asp:LinkButton runat="server" CssClass="btn small add-cart" Text="Add to cart" CommandName="add" CommandArgument='<%# Eval("ProductId") %>' CausesValidation="false" /></div>
         </article>
       </ItemTemplate>

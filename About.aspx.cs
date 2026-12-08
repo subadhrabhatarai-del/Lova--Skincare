@@ -1,6 +1,6 @@
 using System;
 
-public partial class AboutPage : System.Web.UI.Page
+public partial class AboutPage : SecurePage
 {
     protected void Page_Load(object sender, EventArgs e)
     {

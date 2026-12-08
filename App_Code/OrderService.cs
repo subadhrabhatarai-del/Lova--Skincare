@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.Text.RegularExpressions;
@@ -34,8 +33,7 @@ public static class OrderService
             if (item.Key <= 0 || item.Value < 1 || item.Value > CartService.MaxQuantityPerProduct)
                 throw new InvalidOperationException("Please review the quantities in your cart.");
 
-        string connectionString = ConfigurationManager.ConnectionStrings["LovaConn"].ConnectionString;
-        using (SqlConnection connection = new SqlConnection(connectionString))
+        using (SqlConnection connection = new SqlConnection(Db.ConnectionString))
         {
             connection.Open();
             using (SqlTransaction transaction = connection.BeginTransaction(IsolationLevel.Serializable))

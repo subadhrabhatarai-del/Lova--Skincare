@@ -35,7 +35,9 @@ $configPath = Join-Path $PSScriptRoot 'Web.config'
 $connectionNode = $webConfig.configuration.connectionStrings.add | Where-Object { $_.name -eq 'LovaConn' } | Select-Object -First 1
 if (-not $connectionNode) { throw 'Could not find the LovaConn database connection in Web.config.' }
 
-$connection = [System.Data.SqlClient.SqlConnection]::new($connectionNode.connectionString)
+$connectionString = [Environment]::GetEnvironmentVariable('LOVA_SQL_CONNECTION_STRING','User')
+if ([string]::IsNullOrWhiteSpace($connectionString)) { $connectionString = $connectionNode.connectionString }
+$connection = [System.Data.SqlClient.SqlConnection]::new($connectionString)
 try {
     $connection.Open()
     $transaction = $connection.BeginTransaction()

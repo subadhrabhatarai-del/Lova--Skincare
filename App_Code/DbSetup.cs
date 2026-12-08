@@ -11,37 +11,45 @@ public static class DbSetup
 {
     public static void Run()
     {
-        try
+        bool initialize;
+        if (!bool.TryParse(ConfigurationManager.AppSettings["AutoInitializeDatabase"], out initialize)) initialize = true;
+        if (initialize)
         {
-            string path = HostingEnvironment.MapPath("~/App_Data/Lova.sql");
-            if (path == null || !File.Exists(path)) return;
-
-            SqlConnectionStringBuilder b = new SqlConnectionStringBuilder(
-                ConfigurationManager.ConnectionStrings["LovaConn"].ConnectionString);
-            b.InitialCatalog = "master";
-            b.ConnectTimeout = 30;
-
-            string script = File.ReadAllText(path);
-            string[] batches = Regex.Split(script, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase);
-
-            using (SqlConnection c = new SqlConnection(b.ConnectionString))
+            try
             {
-                c.Open();
-                foreach (string batch in batches)
+                string path = HostingEnvironment.MapPath("~/App_Data/Lova.sql");
+                if (path != null && File.Exists(path))
                 {
-                    if (string.IsNullOrWhiteSpace(batch)) continue;
-                    using (SqlCommand cmd = new SqlCommand(batch, c))
+                    SqlConnectionStringBuilder b = new SqlConnectionStringBuilder(Db.ConnectionString);
+                    b.InitialCatalog = "master";
+                    b.ConnectTimeout = 30;
+                    string script = File.ReadAllText(path);
+                    string[] batches = Regex.Split(script, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+                    using (SqlConnection c = new SqlConnection(b.ConnectionString))
                     {
-                        cmd.CommandTimeout = 60;
-                        cmd.ExecuteNonQuery();
+                        c.Open();
+                        foreach (string batch in batches)
+                        {
+                            if (string.IsNullOrWhiteSpace(batch)) continue;
+                            using (SqlCommand cmd = new SqlCommand(batch, c))
+                            {
+                                cmd.CommandTimeout = 60;
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
                     }
                 }
             }
-            DisablePublishedDefaultAdmin();
+            catch (Exception)
+            {
+                // A friendly page-level database message is shown if initialization fails.
+            }
         }
+
+        try { DisablePublishedDefaultAdmin(); }
         catch (Exception)
         {
-            // The pages show a friendly message if the database is unreachable.
+            // A database that is unavailable or not yet provisioned is handled by the pages.
         }
     }
 

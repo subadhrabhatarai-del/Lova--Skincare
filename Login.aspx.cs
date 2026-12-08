@@ -4,7 +4,7 @@ using System.Data.SqlClient;
 using System.Web;
 using System.Web.Security;
 
-public partial class LoginPage : System.Web.UI.Page
+public partial class LoginPage : SecurePage
 {
     protected void Page_Load(object sender, EventArgs e)
     {

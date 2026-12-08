@@ -12,7 +12,7 @@
   <div class="caps2">
     <asp:Repeater ID="rptHero" runat="server">
       <ItemTemplate>
-        <a class="cap2 c<%# Container.ItemIndex %>" href="Products.aspx"><img class="capimg" src="<%# Server.HtmlEncode(Convert.ToString(Eval("ImageUrl"))) %>" alt="<%# Server.HtmlEncode(Convert.ToString(Eval("Name"))) %>" /><span class="code tagp"><%# Eval("Tag") %></span><div class="capinfo"><h3><%# Eval("Name") %></h3><span class="code pill">&#8377;<%# Eval("Price","{0:#,##0}") %></span></div></a>
+        <a class="cap2 c<%# Container.ItemIndex %>" href="Products.aspx"><img class="capimg" src="<%# ProductPresentation.ImageUrl(Eval("ImageUrl")) %>" alt="<%# System.Web.HttpUtility.HtmlAttributeEncode(Convert.ToString(Eval("Name"))) %>" /><span class="code tagp"><%# Server.HtmlEncode(Convert.ToString(Eval("Tag"))) %></span><div class="capinfo"><h3><%# Server.HtmlEncode(Convert.ToString(Eval("Name"))) %></h3><span class="code pill">&#8377;<%# Eval("Price","{0:#,##0}") %></span></div></a>
       </ItemTemplate>
     </asp:Repeater>
   </div>
@@ -41,9 +41,9 @@
   <div class="grid">
     <asp:Repeater ID="rptFeatured" runat="server" OnItemCommand="rptFeatured_ItemCommand">
       <ItemTemplate>
-        <article class="card reveal"><span class="tag"><%# Eval("Tag") %></span>
-          <div class="pimg"><img src="<%# Eval("ImageUrl") %>" alt="<%# Eval("Name") %>" loading="lazy" /></div>
-          <h3><%# Eval("Name") %></h3><p><%# Eval("Description") %></p>
+        <article class="card reveal"><span class="tag"><%# Server.HtmlEncode(Convert.ToString(Eval("Tag"))) %></span>
+          <div class="pimg"><img src="<%# ProductPresentation.ImageUrl(Eval("ImageUrl")) %>" alt="<%# System.Web.HttpUtility.HtmlAttributeEncode(Convert.ToString(Eval("Name"))) %>" loading="lazy" /></div>
+          <h3><%# Server.HtmlEncode(Convert.ToString(Eval("Name"))) %></h3><p><%# Server.HtmlEncode(Convert.ToString(Eval("Description"))) %></p>
           <div class="price"><b>&#8377;<%# Eval("Price","{0:#,##0}") %></b><asp:LinkButton runat="server" CssClass="btn small add-cart" Text="Add to cart" CommandName="add" CommandArgument='<%# Eval("ProductId") %>' CausesValidation="false" /></div>
         </article>
       </ItemTemplate>

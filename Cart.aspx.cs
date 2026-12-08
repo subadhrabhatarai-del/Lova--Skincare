@@ -5,7 +5,7 @@ using System.Data.SqlClient;
 using System.Globalization;
 using System.Web.UI.WebControls;
 
-public partial class CartPage : System.Web.UI.Page
+public partial class CartPage : SecurePage
 {
     protected void Page_Load(object sender, EventArgs e)
     {
